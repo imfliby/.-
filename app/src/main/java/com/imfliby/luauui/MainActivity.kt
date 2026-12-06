@@ -12,6 +12,7 @@ import java.net.URL
 class MainActivity : Activity() {
 
     private lateinit var bridge: WindUIBridge
+    private lateinit var neo: NeoBridge
     private var globals: Globals? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,6 +34,7 @@ class MainActivity : Activity() {
 
     private fun startFresh() {
         bridge = WindUIBridge(this)
+        neo = NeoBridge(this, bridge.root)
         bridge.retryAction = { startFresh() }
         setContentView(bridge.root)
         immersive()
@@ -57,11 +59,16 @@ class MainActivity : Activity() {
 
     private fun execute(source: String) {
         try {
-            val g = LuaEnv.create(this, bridge)
+            val g = LuaEnv.create(this, bridge, neo)
             globals = g
             g.load(StringReader(LuauCompat.luauToLua(source)), "ui.lua").call()
-            if (bridge.windowCreated) {
-                bridge.scriptOk()
+            if (bridge.windowCreated || neo.used) {
+                if (bridge.windowCreated) bridge.scriptOk()
+            } else {
+                bridge.showError(
+                    "Aucune UI",
+                    "ui.lua n'a rien affiché (utilise UI.create ou WindUI:CreateWindow)"
+                )
             }
         } catch (e: Throwable) {
             bridge.showError("Erreur de script", e.message ?: e.toString())

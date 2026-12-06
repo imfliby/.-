@@ -37,10 +37,11 @@ object LuaEnv {
 
     val handler = Handler(Looper.getMainLooper())
 
-    fun create(context: Context, bridge: WindUIBridge): Globals {
+    fun create(context: Context, bridge: WindUIBridge, neo: NeoBridge): Globals {
         val g = JsePlatform.standardGlobals()
         install(g, context)
         g.set("WindUI", bridge.windUI())
+        g.set("UI", neo.uiGlobal())
         return g
     }
 

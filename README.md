@@ -1,0 +1,46 @@
+# .- (Luau UI Android)
+
+App Android qui s'utilise comme un jeu : **verticale (portrait), 100% grise**, avec une UI de type **WindUI** ([Footagesus/WindUI](https://github.com/Footagesus/WindUI)) rendue en natif.
+
+Au lancement, l'app télécharge et exécute le script [`ui.lua`](ui.lua) de ce repo (fallback : copie embarquée dans l'APK). Tant que `ui.lua` ne crée pas de fenêtre WindUI, une démo grise s'affiche.
+
+## Fonctionnement
+
+1. L'app fetch `https://raw.githubusercontent.com/imfliby/.-/main/ui.lua`
+2. Elle exécute le script avec un interpréteur Lua embarqué (LuaJ) + une réimplémentation de l'API WindUI en Kotlin
+3. L'UI est rendue en natif Android, tout en gris (toutes les couleurs du script sont désaturées)
+
+La fenêtre est **draggable**, il y a un bouton flottant **OPEN/CLOSE** (lui aussi draggable), des animations de tap, et le mode plein écran immersif.
+
+## API WindUI supportée
+
+- `WindUI:CreateWindow{Title, Author, Icon, ...}` → `Window`
+- `WindUI:Notify{Title, Content/Desc, Duration, CanClose}`
+- `WindUI:Popup{...}` / `WindUI:Dialog{...}` (avec `Buttons`)
+- `Window:Tab{Title, Desc, Icon, ...}`
+- `Window:Section{Title}` (avec `:Tab` imbriqués)
+- `Window:Tag{Title, ...}`, `Window:Destroy()`, `Window:SelectTab(tab)`
+- `Window.ConfigManager` (stub fonctionnel : `AllConfigs`, `Config`, `CreateConfig`...)
+- Éléments : `Button` (avec `:Highlight()`), `Toggle` (`:Set`), `Slider` (`:Set`, `Value={Min,Max,Default}`, `Step`, `IsTextbox`), `Input` (`:Set`, `Type="Textarea"`, `Placeholder`), `Dropdown` (`:Refresh`, `:Select`, `Multi`, `AllowNone`, valeurs string ou table avec `Divider`), `Paragraph` (`Image`, `Thumbnail`, `Buttons`, `TextSize`, `Justify`), `Keybind`, `Colorpicker`/`ColorPicker`, `Code`, `Divider`, `Space{Columns}`, `Image`, `ProgressBar`, `Section` (avec `Box`, `Opened`), `Group`
+- Globals Roblox/executor shimés : `Color3` (`new`, `fromRGB`, `fromHex`, `fromHSV`), `ColorSequence`, `UDim2`, `UDim`, `Enum`, `game`/`workspace` (stubs), `task` (`spawn`, `defer`, `delay`, `wait`), `cloneref`, `setclipboard`, `writefile`/`readfile`/`isfile`/`isfolder`/`listfolder`, `print`, `identifyexecutor`
+
+## Limitations (sucres Luau)
+
+Le moteur embarqué est du Lua 5.2 :
+- `+=`, `-=`, `*=`, `/=`, `%=`, `^=`, `..=` sont transpilés automatiquement
+- `continue` et les annotations de types Luau ne sont **pas** supportés
+- `task.wait` n'est pas bloquant (rend la main immédiatement)
+
+## Build
+
+La CI GitHub Actions build l'APK automatiquement :
+
+- À chaque push d'un tag `v*` (ex: `v1.0.0`) → build + **GitHub Release** avec l'APK signé (clé debug, installable)
+- Manuellement via *Run workflow*
+
+```bash
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+Build local : `./gradlew assembleRelease`

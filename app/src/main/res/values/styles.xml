@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Luau UI</string>
+
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#141414</item>
+        <item name="android:statusBarColor">#141414</item>
+        <item name="android:navigationBarColor">#141414</item>
+        <item name="android:colorAccent">#BFBFBF</item>
+        <item name="android:colorControlNormal">#9B9B9B</item>
+        <item name="android:colorControlActivated">#BFBFBF</item>
+        <item name="android:colorControlHighlight">#33BFBFBF</item>
+    </style>
+</resources>

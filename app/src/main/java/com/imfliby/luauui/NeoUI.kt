@@ -146,9 +146,7 @@ class NeoBridge(private val activity: Activity, private val parent: FrameLayout)
             LuaValue.NIL
         }
         val container = containerLua { ensureDefaultPage().column }
-        val it = container.keys()
-        while (it.hasNext()) {
-            val k = it.next()
+        for (k in container.keys()) {
             o.field(k.tojstring(), container.get(k))
         }
         return o.table

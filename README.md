@@ -1,12 +1,18 @@
 # .- (Luau UI Android)
 
-App Android qui s'utilise comme un jeu : **verticale (portrait), 100% grise**, avec une UI de type **WindUI** ([Footagesus/WindUI](https://github.com/Footagesus/WindUI)) rendue en natif.
+App Android qui s'utilise comme un jeu : **paysage (landscape), 100% grise**, avec une UI de type **WindUI** ([Footagesus/WindUI](https://github.com/Footagesus/WindUI)) rendue en natif.
 
-Au lancement, l'app télécharge et exécute le script [`ui.lua`](ui.lua) de ce repo (fallback : copie embarquée dans l'APK). Tant que `ui.lua` ne crée pas de fenêtre WindUI, une démo grise s'affiche.
+Au lancement, l'app télécharge et exécute **uniquement** le script [`ui.lua`](ui.lua) depuis le raw :
+
+```
+https://raw.githubusercontent.com/imfliby/.-/refs/heads/main/ui.lua
+```
+
+Aucun script embarqué, aucun fallback : si le raw est inaccessible, un écran d'erreur gris avec bouton « Réessayer » s'affiche.
 
 ## Fonctionnement
 
-1. L'app fetch `https://raw.githubusercontent.com/imfliby/.-/main/ui.lua`
+1. L'app fetch le raw de `ui.lua` (lien unique ci-dessus)
 2. Elle exécute le script avec un interpréteur Lua embarqué (LuaJ) + une réimplémentation de l'API WindUI en Kotlin
 3. L'UI est rendue en natif Android, tout en gris (toutes les couleurs du script sont désaturées)
 

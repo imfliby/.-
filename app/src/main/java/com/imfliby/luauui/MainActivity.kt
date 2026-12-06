@@ -16,7 +16,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
         startFresh()
     }
 
@@ -41,12 +41,17 @@ class MainActivity : Activity() {
 
     private fun loadScript() {
         Thread {
-            val remote = try {
-                fetchUrl(SCRIPT_URL)
+            try {
+                val source = fetchUrl(SCRIPT_URL)
+                runOnUiThread { execute(source) }
             } catch (e: Exception) {
-                null
+                runOnUiThread {
+                    bridge.showError(
+                        "Connexion impossible",
+                        "Impossible de charger ui.lua depuis le raw : " + (e.message ?: e.toString())
+                    )
+                }
             }
-            runOnUiThread { execute(remote ?: readAsset("ui.lua")) }
         }.start()
     }
 
@@ -55,18 +60,13 @@ class MainActivity : Activity() {
             val g = LuaEnv.create(this, bridge)
             globals = g
             g.load(StringReader(LuauCompat.luauToLua(source)), "ui.lua").call()
-            if (!bridge.windowCreated) {
-                g.load(StringReader(LuauCompat.luauToLua(readAsset("demo.lua"))), "demo.lua").call()
-            } else {
+            if (bridge.windowCreated) {
                 bridge.scriptOk()
             }
         } catch (e: Throwable) {
             bridge.showError("Erreur de script", e.message ?: e.toString())
         }
     }
-
-    private fun readAsset(name: String): String =
-        assets.open(name).bufferedReader().use { it.readText() }
 
     private fun fetchUrl(url: String): String {
         val conn = URL(url).openConnection() as HttpURLConnection
@@ -78,6 +78,6 @@ class MainActivity : Activity() {
     }
 
     companion object {
-        const val SCRIPT_URL = "https://raw.githubusercontent.com/imfliby/.-/main/ui.lua"
+        const val SCRIPT_URL = "https://raw.githubusercontent.com/imfliby/.-/refs/heads/main/ui.lua"
     }
 }

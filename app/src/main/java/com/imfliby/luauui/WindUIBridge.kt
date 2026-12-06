@@ -44,7 +44,8 @@ class WindUIBridge(private val activity: Activity) {
     private var chipsRow: LinearLayout? = null
     private var tagsRow: LinearLayout? = null
     private var openButton: TextView? = null
-    private var windowCreated = false
+    var windowCreated = false
+        private set
     private val tabs = ArrayList<TabHost>()
     private var currentTab: TabHost? = null
 
@@ -272,8 +273,12 @@ class WindUIBridge(private val activity: Activity) {
         }
     }
 
+    private fun onUi(block: () -> Unit) {
+        activity.runOnUiThread(block)
+    }
+
     fun notify(cfg: Cfg) {
-        runOnUiThread { addNotify(cfg) }
+        onUi { addNotify(cfg) }
     }
 
     fun scriptOk() {
@@ -342,7 +347,7 @@ class WindUIBridge(private val activity: Activity) {
         while (i <= 64) {
             val v = buttons.get(LuaValue.valueOf(i))
             if (v.isnil() || !v.istable()) break
-            val bc = Cfg(v)
+            val bc = Cfg(v.checktable())
             val b = label(ctx, bc.str("Title"), 14, WindTheme.TEXT, true)
             b.gravity = Gravity.CENTER
             b.background = roundRect(ctx, WindTheme.SURFACE2, 12, WindTheme.STROKE, 1)
@@ -548,7 +553,7 @@ class WindUIBridge(private val activity: Activity) {
                 conn.readTimeout = 8000
                 conn.setRequestProperty("User-Agent", "LuauUI-Android")
                 val bmp = BitmapFactory.decodeStream(conn.inputStream)
-                runOnUiThread {
+                onUi {
                     iv.setImageBitmap(bmp)
                     val matrix = ColorMatrix()
                     matrix.setSaturation(0f)
@@ -560,7 +565,7 @@ class WindUIBridge(private val activity: Activity) {
     }
 
     fun showError(title: String, message: String) {
-        runOnUiThread {
+        onUi {
             val scrim = FrameLayout(ctx)
             scrim.setBackgroundColor(0xF0141414.toInt())
             val card = LinearLayout(ctx)
@@ -960,7 +965,7 @@ class WindUIBridge(private val activity: Activity) {
             while (i <= 32) {
                 val v = buttons.get(LuaValue.valueOf(i))
                 if (v.isnil() || !v.istable()) break
-                val bc = Cfg(v)
+                val bc = Cfg(v.checktable())
                 val b = label(ctx, bc.str("Title"), 13, WindTheme.TEXT, true)
                 b.gravity = Gravity.CENTER
                 b.background = roundRect(ctx, WindTheme.SURFACE2, 10, WindTheme.STROKE, 1)

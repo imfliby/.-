@@ -35,6 +35,11 @@ fun Varargs.strArg(i: Int, def: String = ""): String =
 fun Varargs.numArg(i: Int, def: Double = 0.0): Double =
     optvalue(i, LuaValue.valueOf(def)).optdouble(def)
 
+fun Varargs.tableArg(i: Int): LuaTable {
+    val v = arg(i)
+    return if (v.istable()) v.checktable() else LuaTable()
+}
+
 class Cfg(val t: LuaTable) {
 
     fun raw(key: String): LuaValue = t.get(key)
@@ -56,7 +61,7 @@ class Cfg(val t: LuaTable) {
 
     fun table(key: String): LuaTable {
         val v = t.get(key)
-        return if (v.istable()) v else LuaTable()
+        return if (v.istable()) v.checktable() else LuaTable()
     }
 
     fun fn(key: String): LuaValue? {
